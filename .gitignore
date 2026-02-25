@@ -5,3 +5,5 @@ output/
 .venv/
 dist/
 *.egg-info/
+.DS_Store
+sample_notes.docx
