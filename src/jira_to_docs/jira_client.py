@@ -71,12 +71,13 @@ def _extract_sprint_names(sprint_data: list | None) -> list[str]:
 
 
 def fetch_completed_issues(
-    start_date: str,
-    end_date: str,
+    start_date: str | None = None,
+    end_date: str | None = None,
     project: str | None = None,
     done_statuses: list[str] | None = None,
+    sprints: list[str] | None = None,
 ) -> list[dict]:
-    """Fetch issues that moved to done status during the given date range."""
+    """Fetch issues that moved to done status during a date range or within given sprints."""
     url, email, token = get_credentials()
 
     if project is None:
@@ -88,8 +89,13 @@ def fetch_completed_issues(
     # Discover sprint custom field
     sprint_field_id = discover_sprint_field(url, email, token)
 
+    # Build JQL based on sprint or date range mode
     status_list = ", ".join(f'"{s}"' for s in done_statuses)
-    jql = f'status changed to ({status_list}) DURING ("{start_date}", "{end_date}")'
+    if sprints:
+        sprint_list = ", ".join(f'"{s}"' for s in sprints)
+        jql = f"sprint in ({sprint_list}) AND status in ({status_list})"
+    else:
+        jql = f'status changed to ({status_list}) DURING ("{start_date}", "{end_date}")'
     if project:
         jql = f'project = "{project}" AND {jql}'
 

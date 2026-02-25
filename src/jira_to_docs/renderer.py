@@ -6,10 +6,17 @@ from jinja2 import Environment, FileSystemLoader
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 
 
+def _subtitle(data: dict) -> str:
+    sprint_names = data.get("sprint_names")
+    if sprint_names:
+        return f"**{', '.join(sprint_names)}** — {data['total_count']} issue(s)"
+    return f"**{data['start_date']}** to **{data['end_date']}** — {data['total_count']} issue(s)"
+
+
 def render_markdown(data: dict) -> str:
     lines = [
         f"# Release Notes",
-        f"**{data['start_date']}** to **{data['end_date']}** — {data['total_count']} issue(s)",
+        _subtitle(data),
         "",
     ]
 
@@ -98,7 +105,12 @@ def write_output(data: dict, output_dir: str) -> tuple[Path, Path]:
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
 
-    basename = f"release-notes-{data['start_date']}-to-{data['end_date']}"
+    sprint_names = data.get("sprint_names")
+    if sprint_names:
+        slug = "-".join(s.replace(" ", "-") for s in sprint_names)
+        basename = f"release-notes-{slug}"
+    else:
+        basename = f"release-notes-{data['start_date']}-to-{data['end_date']}"
     md_path = out / f"{basename}.md"
     html_path = out / f"{basename}.html"
 

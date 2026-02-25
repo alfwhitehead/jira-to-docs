@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Release Notes — {{ start_date }} to {{ end_date }}</title>
+    <title>Release Notes — {% if sprint_names %}{{ sprint_names | join(', ') }}{% else %}{{ start_date }} to {{ end_date }}{% endif %}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -200,7 +200,7 @@
 <body>
     <header>
         <h1>Release Notes</h1>
-        <p class="subtitle">{{ start_date }} to {{ end_date }} &mdash; {{ total_count }} issue(s)</p>
+        <p class="subtitle">{% if sprint_names %}{{ sprint_names | join(', ') }}{% else %}{{ start_date }} to {{ end_date }}{% endif %} &mdash; {{ total_count }} issue(s)</p>
     </header>
 
     {# Section 1: Release Highlights #}

@@ -115,12 +115,15 @@ def compute_overview_metrics(categorized: dict[str, list[dict]]) -> list[dict]:
 
 
 def format_issues(
-    issues: list[dict], start_date: str, end_date: str
+    issues: list[dict],
+    start_date: str | None,
+    end_date: str | None,
+    sprint_names: list[str] | None = None,
 ) -> dict:
     """Group issues by type/category/sprint and compute metrics.
 
-    Returns a dict with: start_date, end_date, total_count, groups (legacy),
-    categorized, sprint_groups, metrics.
+    Returns a dict with: start_date, end_date, sprint_names, total_count,
+    groups (legacy), categorized, sprint_groups, metrics.
     """
     # Legacy groups by Jira type
     groups: dict[str, list[dict]] = {}
@@ -149,6 +152,7 @@ def format_issues(
     return {
         "start_date": start_date,
         "end_date": end_date,
+        "sprint_names": sprint_names,
         "total_count": len(issues),
         "groups": sorted_groups,
         "categorized": categorized,
