@@ -1,0 +1,20 @@
+[project]
+name = "jira-to-docs"
+version = "0.1.0"
+description = "Generate release notes from Jira Cloud issues"
+requires-python = ">=3.10"
+dependencies = [
+    "requests",
+    "python-dotenv",
+    "jinja2",
+]
+
+[project.scripts]
+jira-to-docs = "jira_to_docs.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jira_to_docs"]
