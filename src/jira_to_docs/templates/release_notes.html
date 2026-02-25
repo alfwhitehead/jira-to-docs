@@ -10,7 +10,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             line-height: 1.6;
             color: #1a1a1a;
-            max-width: 860px;
+            max-width: 960px;
             margin: 0 auto;
             padding: 2rem 1.5rem;
             background: #fafafa;
@@ -22,6 +22,138 @@
         }
         h1 { font-size: 1.75rem; color: #111; }
         .subtitle { color: #555; margin-top: 0.25rem; }
+        h2 {
+            font-size: 1.4rem;
+            color: #111;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        h3 {
+            font-size: 1.1rem;
+            color: #374151;
+            margin: 1.25rem 0 0.5rem;
+        }
+
+        /* Narrative cards */
+        .narrative-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        .narrative-card h3 {
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: #1e40af;
+        }
+        .narrative-card p {
+            color: #374151;
+            line-height: 1.7;
+        }
+
+        /* Infrastructure table */
+        .infra-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+        .infra-table th {
+            background: #f3f4f6;
+            padding: 0.6rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .infra-table td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .infra-table tr:last-child td { border-bottom: none; }
+
+        /* Metrics card */
+        .metrics-card {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .metrics-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .metrics-card th {
+            background: #f3f4f6;
+            padding: 0.6rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .metrics-card td {
+            padding: 0.5rem 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .metrics-card tr:last-child td {
+            border-bottom: none;
+            font-weight: 600;
+        }
+
+        /* Sprint tables */
+        .sprint-section {
+            margin-bottom: 1.5rem;
+        }
+        .sprint-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+        .sprint-table th {
+            background: #f3f4f6;
+            padding: 0.6rem 0.75rem;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .sprint-table td {
+            padding: 0.5rem 0.75rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .sprint-table tr:last-child td { border-bottom: none; }
+        .sprint-table a {
+            color: #2563eb;
+            text-decoration: none;
+            font-family: "SF Mono", SFMono-Regular, Consolas, monospace;
+            font-size: 0.85rem;
+        }
+        .sprint-table a:hover { text-decoration: underline; }
+
+        /* Category badges */
+        .badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 3px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .badge-feature { background: #dbeafe; color: #1e40af; }
+        .badge-bug { background: #fee2e2; color: #991b1b; }
+        .badge-infra { background: #e0e7ff; color: #3730a3; }
+        .badge-task { background: #f3f4f6; color: #374151; }
+
+        /* Fallback issue list */
         .group {
             margin-bottom: 2rem;
             background: #fff;
@@ -36,10 +168,7 @@
             font-size: 1.05rem;
             border-bottom: 1px solid #e5e7eb;
         }
-        .group-header .count {
-            color: #6b7280;
-            font-weight: 400;
-        }
+        .group-header .count { color: #6b7280; font-weight: 400; }
         .issue {
             padding: 0.6rem 1.25rem;
             border-bottom: 1px solid #f0f0f0;
@@ -58,15 +187,7 @@
         }
         .issue-key:hover { text-decoration: underline; }
         .issue-summary { color: #374151; }
-        .priority {
-            font-size: 0.75rem;
-            padding: 0.1rem 0.4rem;
-            border-radius: 3px;
-            white-space: nowrap;
-        }
-        .priority-highest, .priority-high { background: #fee2e2; color: #991b1b; }
-        .priority-medium { background: #fef3c7; color: #92400e; }
-        .priority-low, .priority-lowest { background: #dbeafe; color: #1e40af; }
+
         footer {
             margin-top: 2rem;
             padding-top: 1rem;
@@ -82,17 +203,99 @@
         <p class="subtitle">{{ start_date }} to {{ end_date }} &mdash; {{ total_count }} issue(s)</p>
     </header>
 
-    {% for type_name, issues in groups.items() %}
-    <section class="group">
-        <div class="group-header">{{ type_name }} <span class="count">({{ issues | length }})</span></div>
-        {% for issue in issues %}
-        <div class="issue">
-            <a class="issue-key" href="{{ issue.url }}">{{ issue.key }}</a>
-            <span class="priority priority-{{ issue.priority | lower }}">{{ issue.priority }}</span>
-            <span class="issue-summary">{{ issue.summary }}</span>
+    {# Section 1: Release Highlights #}
+    <h2>Release Highlights</h2>
+
+    {% if narratives %}
+        {% if narratives.features_narrative %}
+        <div class="narrative-card">
+            <h3>New Features &amp; Improvements</h3>
+            <p>{{ narratives.features_narrative }}</p>
         </div>
+        {% endif %}
+
+        {% if narratives.bugfixes_narrative %}
+        <div class="narrative-card">
+            <h3>Bug Fixes</h3>
+            <p>{{ narratives.bugfixes_narrative }}</p>
+        </div>
+        {% endif %}
+
+        {% if narratives.infra_table %}
+        <h3>Infrastructure Changes</h3>
+        <table class="infra-table">
+            <thead>
+                <tr><th>What</th><th>Why</th></tr>
+            </thead>
+            <tbody>
+                {% for row in narratives.infra_table %}
+                <tr><td>{{ row.what }}</td><td>{{ row.why }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    {% else %}
+        {# Fallback: list by category #}
+        {% for category, issues in categorized.items() %}
+        <section class="group">
+            <div class="group-header">{{ category }} <span class="count">({{ issues | length }})</span></div>
+            {% for issue in issues %}
+            <div class="issue">
+                <a class="issue-key" href="{{ issue.url }}">{{ issue.key }}</a>
+                <span class="issue-summary">{{ issue.llm_description if issue.llm_description else issue.summary }}</span>
+            </div>
+            {% endfor %}
+        </section>
         {% endfor %}
-    </section>
+    {% endif %}
+
+    {# Section 2: Team Internal Summary #}
+    <h2>Team Internal Summary</h2>
+
+    {% if metrics %}
+    <h3>Release Overview</h3>
+    <div class="metrics-card">
+        <table>
+            <thead>
+                <tr><th>Category</th><th>Count</th></tr>
+            </thead>
+            <tbody>
+                {% for row in metrics %}
+                <tr><td>{{ row.category }}</td><td>{{ row.count }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    {% for sprint_name, issues in sprint_groups.items() %}
+    <div class="sprint-section">
+        <h3>{{ sprint_name }}</h3>
+        <table class="sprint-table">
+            <thead>
+                <tr>
+                    <th>Ticket ID</th>
+                    <th>Description</th>
+                    <th>Detail</th>
+                    <th>Link</th>
+                    <th>Type</th>
+                    <th>Reporter</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for issue in issues %}
+                <tr>
+                    <td>{{ issue.key }}</td>
+                    <td>{{ issue.llm_description if issue.llm_description else issue.summary }}</td>
+                    <td>{{ issue.llm_detail if issue.llm_detail else '' }}</td>
+                    <td><a href="{{ issue.url }}">{{ issue.key }}</a></td>
+                    <td><span class="badge badge-{{ (issue.llm_category if issue.llm_category else issue.type) | lower }}">{{ issue.llm_category if issue.llm_category else issue.type }}</span></td>
+                    <td>{{ issue.reporter if issue.reporter else 'Unknown' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% endfor %}
 
     <footer>Generated by jira-to-docs</footer>

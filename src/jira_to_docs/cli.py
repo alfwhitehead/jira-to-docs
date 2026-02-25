@@ -2,7 +2,11 @@ import argparse
 import sys
 
 from jira_to_docs.jira_client import fetch_completed_issues
-from jira_to_docs.formatter import format_issues
+from jira_to_docs.formatter import (
+    apply_heuristic_classifications,
+    apply_llm_classifications,
+    format_issues,
+)
 from jira_to_docs.renderer import write_output
 
 
@@ -17,6 +21,16 @@ def main():
         nargs="+",
         default=None,
         help='Done statuses to query (default: "Done")',
+    )
+    parser.add_argument(
+        "--llm-model",
+        default="gpt-5.2",
+        help="OpenAI model for LLM tasks (default: gpt-5.2)",
+    )
+    parser.add_argument(
+        "--skip-llm",
+        action="store_true",
+        help="Skip LLM processing; use heuristic classification only",
     )
 
     args = parser.parse_args()
@@ -38,7 +52,35 @@ def main():
         raise SystemExit(0)
 
     print(f"Found {len(issues)} issue(s). Generating release notes...")
-    data = format_issues(issues, args.start_date, args.end_date)
+
+    # LLM classification step
+    narratives = None
+    if not args.skip_llm:
+        try:
+            from jira_to_docs.llm import classify_and_rewrite, generate_narratives
+
+            print("Classifying and rewriting issues with LLM...")
+            classifications = classify_and_rewrite(issues, model=args.llm_model)
+            issues = apply_llm_classifications(issues, classifications)
+
+            data = format_issues(issues, args.start_date, args.end_date)
+
+            print("Generating narrative summaries with LLM...")
+            narratives = generate_narratives(
+                data["categorized"], model=args.llm_model
+            )
+        except Exception as e:
+            print(f"LLM processing failed, falling back to heuristics: {e}", file=sys.stderr)
+            issues = apply_heuristic_classifications(issues)
+            data = format_issues(issues, args.start_date, args.end_date)
+    else:
+        print("Skipping LLM (heuristic mode)...")
+        issues = apply_heuristic_classifications(issues)
+        data = format_issues(issues, args.start_date, args.end_date)
+
+    if narratives:
+        data["narratives"] = narratives
+
     md_path, html_path = write_output(data, args.output_dir)
 
     print(f"Markdown: {md_path}")

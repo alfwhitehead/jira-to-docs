@@ -13,11 +13,76 @@ def render_markdown(data: dict) -> str:
         "",
     ]
 
-    for type_name, issues in data["groups"].items():
-        lines.append(f"## {type_name} ({len(issues)})")
+    narratives = data.get("narratives")
+
+    # Section 1: Narrative Summaries
+    lines.append("---")
+    lines.append("")
+    lines.append("## Release Highlights")
+    lines.append("")
+
+    if narratives and narratives.get("features_narrative"):
+        lines.append("### New Features & Improvements")
         lines.append("")
+        lines.append(narratives["features_narrative"])
+        lines.append("")
+
+    if narratives and narratives.get("bugfixes_narrative"):
+        lines.append("### Bug Fixes")
+        lines.append("")
+        lines.append(narratives["bugfixes_narrative"])
+        lines.append("")
+
+    if narratives and narratives.get("infra_table"):
+        lines.append("### Infrastructure Changes")
+        lines.append("")
+        lines.append("| What | Why |")
+        lines.append("|------|-----|")
+        for row in narratives["infra_table"]:
+            lines.append(f"| {row['what']} | {row['why']} |")
+        lines.append("")
+
+    if not narratives:
+        # Fallback: list by category
+        for category, issues in data.get("categorized", {}).items():
+            lines.append(f"### {category} ({len(issues)})")
+            lines.append("")
+            for issue in issues:
+                desc = issue.get("llm_description", issue["summary"])
+                lines.append(f"- [{issue['key']}]({issue['url']}) — {desc}")
+            lines.append("")
+
+    # Section 2: Team Internal Summary
+    lines.append("---")
+    lines.append("")
+    lines.append("## Team Internal Summary")
+    lines.append("")
+
+    # Metrics table
+    metrics = data.get("metrics", [])
+    if metrics:
+        lines.append("### Release Overview")
+        lines.append("")
+        lines.append("| Category | Count |")
+        lines.append("|----------|-------|")
+        for row in metrics:
+            lines.append(f"| {row['category']} | {row['count']} |")
+        lines.append("")
+
+    # Per-sprint tables
+    sprint_groups = data.get("sprint_groups", {})
+    for sprint_name, issues in sprint_groups.items():
+        lines.append(f"### {sprint_name}")
+        lines.append("")
+        lines.append("| Ticket ID | Description | Detail | Link | Type | Reporter |")
+        lines.append("|-----------|-------------|--------|------|------|----------|")
         for issue in issues:
-            lines.append(f"- [{issue['key']}]({issue['url']}) — {issue['summary']}")
+            desc = issue.get("llm_description", issue["summary"])
+            detail = issue.get("llm_detail", "")
+            link = f"[{issue['key']}]({issue['url']})"
+            category = issue.get("llm_category", issue["type"])
+            reporter = issue.get("reporter", "Unknown")
+            lines.append(f"| {issue['key']} | {desc} | {detail} | {link} | {category} | {reporter} |")
         lines.append("")
 
     return "\n".join(lines)
